@@ -2,10 +2,18 @@
   "openapi": "3.1.0",
   "info": {
     "title": "filmstills API",
-    "version": "1.7.1",
+    "version": "1.8.0",
     "description": "Search reference shots from films by meaning, by image and by a line of dialogue. The same tools are available as an MCP server at https://filmstills.io/mcp.",
     "x-versioning": "Version 1 only grows: new endpoints, optional parameters, response fields, error codes and enum values can appear at any time, so ignore what you do not know. Anything that would break existing code goes to /api/v2.",
     "x-changelog": [
+      {
+        "version": "1.8.0",
+        "date": "2026-12-20",
+        "changes": [
+          "GET /lines no longer leaves out lines with no clean shot at that moment: their frame is a placeholder with the same fields and placeholder: true, shot and light are unknown.",
+          "GET /lines inside one film also finds lines spelled a little differently: “A-ha!” finds “Aha!”."
+        ]
+      },
       {
         "version": "1.7.1",
         "date": "2026-12-20",
@@ -818,7 +826,7 @@
           "Search"
         ],
         "summary": "Search by a line of dialogue",
-        "description": "Finds where a line is spoken, in English lines transcribed from each film's audio, and the shot on screen at that moment. When the exact phrase is not found, lines with most of its words come back. Lines without a good shot nearby are left out, so frame is always a shot; a page can hold fewer than limit lines. A new search also counts against the search limit of your plan, if it has one (https://filmstills.io/pricing); the next pages and the same search again that day do not.",
+        "description": "Finds where a line is spoken, in English lines transcribed from each film's audio, and the shot on screen at that moment. When the exact phrase is not found, lines with most of its words come back. When the film has no clean shot at that moment (blurred, too short, titles), frame is a placeholder with the same fields and placeholder: true: a card with the timecode. Its id opens nothing, so check placeholder before you download it, save it or order a clip. A new search also counts against the search limit of your plan, if it has one (https://filmstills.io/pricing); the next pages and the same search again that day do not.",
         "parameters": [
           {
             "name": "q",
@@ -4380,7 +4388,8 @@
             "enum": [
               "closeup",
               "medium",
-              "wide"
+              "wide",
+              "unknown"
             ]
           },
           "light": {
@@ -4388,7 +4397,8 @@
             "enum": [
               "low_key",
               "normal",
-              "high_key"
+              "high_key",
+              "unknown"
             ]
           },
           "colors": {
@@ -4459,6 +4469,10 @@
                 "type": "null"
               }
             ]
+          },
+          "placeholder": {
+            "type": "boolean",
+            "description": "Only in GET /lines, always true there: no clean shot at that line, thumbnail_url is a card with the timecode and id opens nothing. Absent on real shots."
           }
         }
       },

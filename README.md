@@ -60,9 +60,13 @@ $client->searchByImage(url: 'https://example.com/reference.jpg');
 
 // By a line of dialogue, with a clip of the whole line
 $line = $client->lines("you're gonna need a bigger boat")['data'][0];
-$order = $client->orderClip($line['frame']['id'], time: $line['time'], end: $line['end']);
-$clip = $client->waitForClip($order['id']);
-file_put_contents('line.mp4', $client->download($clip['url']));
+if ($line['frame']['placeholder'] ?? false) { // no clean shot at that line: nothing to download or cut
+    echo 'No shot at ', $line['timecode'], "\n";
+} else {
+    $order = $client->orderClip($line['frame']['id'], time: $line['time'], end: $line['end']);
+    $clip = $client->waitForClip($order['id']);
+    file_put_contents('line.mp4', $client->download($clip['url']));
+}
 
 // More like this shot
 $client->similar('1RNJ47E65GH2BH8VGS9ZM5H3BV');

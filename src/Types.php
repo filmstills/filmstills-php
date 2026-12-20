@@ -9,7 +9,7 @@ namespace Filmstills;
  *
  * @phpstan-type Episode array{season: int, episode: int}
  * @phpstan-type ShotFilm array{id: string, slug: string, title: string|null, original_title: string|null, year: int|null, directors: list<string>, cinematographers: list<string>, url: string}
- * @phpstan-type Shot array{id: string, time: int|float, timecode: string, episode: Episode|null, width: int, height: int, aspect: int|float, shot: string, light: string, colors: list<string>|null, faces: int, has_preview: bool, url: string, thumbnail_url: string, preview_url: string|null, shot_seconds: int|float|null, clip_seconds: int|float|null, film: ShotFilm|null}
+ * @phpstan-type Shot array{id: string, time: int|float, timecode: string, episode: Episode|null, width: int, height: int, aspect: int|float, shot: string, light: string, colors: list<string>|null, faces: int, has_preview: bool, url: string, thumbnail_url: string, preview_url: string|null, shot_seconds: int|float|null, clip_seconds: int|float|null, film: ShotFilm|null, placeholder?: bool}
  * @phpstan-type FoundShot array{id: string, score: int|float, time: int|float, timecode: string, episode: Episode|null, width: int, height: int, aspect: int|float, shot: string, light: string, colors: list<string>|null, faces: int, has_preview: bool, url: string, thumbnail_url: string, preview_url: string|null, shot_seconds: int|float|null, clip_seconds: int|float|null, film: ShotFilm|null}
  * @phpstan-type ShotDetails array{id: string, time: int|float, timecode: string, episode: Episode|null, width: int, height: int, aspect: int|float, shot: string, light: string, colors: list<string>|null, faces: int, has_preview: bool, url: string, thumbnail_url: string, preview_url: string|null, shot_seconds: int|float|null, clip_seconds: int|float|null, film: ShotFilm|null, neighbors: array{prev: string|null, next: string|null}}
  * @phpstan-type SearchResults array{data: list<FoundShot>, next_cursor: string|null, query: array{text: string, lang: string|null}}
@@ -34,5 +34,5 @@ namespace Filmstills;
  */
 final class Types
 {
-    public const API_VERSION = '1.7.1';
+    public const API_VERSION = '1.8.0';
 }

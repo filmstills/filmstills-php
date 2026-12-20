@@ -214,6 +214,27 @@ class ClientTest extends TestCase
         $this->assertSame([['id' => 12]], $client->folders());
     }
 
+    public function test_a_line_without_a_clean_shot(): void
+    {
+        $frame = [
+            'id' => 'N0SH0T00000000120000012345', 'placeholder' => true, 'time' => 123.45, 'timecode' => '00:02:03',
+            'episode' => null, 'width' => 480, 'height' => 200, 'aspect' => 2.4, 'shot' => 'unknown', 'light' => 'unknown',
+            'colors' => null, 'faces' => 0, 'has_preview' => false, 'url' => 'https://filmstills.io/films/alien-1979',
+            'thumbnail_url' => 'https://filmstills.io/no-shot/123.5/125.0', 'preview_url' => null,
+            'shot_seconds' => null, 'clip_seconds' => null, 'film' => null,
+        ];
+        $real = ['id' => self::SHOT, 'shot' => 'wide', 'light' => 'normal'] + $frame;
+        unset($real['placeholder']);
+        $line = ['text' => 'In space', 'time' => 123.45, 'end' => 125, 'timecode' => '00:02:03', 'episode' => null, 'film' => null];
+        $answer = ['data' => [$line + ['frame' => $frame], $line + ['frame' => $real]], 'next_cursor' => null];
+
+        $lines = $this->client(self::json($answer))->lines('in space');
+        $this->assertSame($answer, $lines);
+        // PHPStan checks here that the type of a shot knows placeholder.
+        $shots = array_filter($lines['data'], fn (array $found) => ! ($found['frame']['placeholder'] ?? false));
+        $this->assertSame([self::SHOT], array_column(array_column($shots, 'frame'), 'id'));
+    }
+
     public function test_an_image_file_is_uploaded(): void
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'fs');

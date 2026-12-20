@@ -41,7 +41,7 @@ use SplFileInfo;
  */
 class Filmstills
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.1.1';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
@@ -161,6 +161,7 @@ class Filmstills
 
     /**
      * Finds where a line of dialogue is spoken, in English, and the shot on screen.
+     * No clean shot at that line: its frame has placeholder: true, and the id of that frame opens nothing.
      *
      * @param  string|null  $film  film slug: search inside one film
      * @param  int|null  $limit  results per page, 1–50, 20 by default
