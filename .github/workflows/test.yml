@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.3", "8.4", "8.5"]
+        laravel: [12, 13]
+        include:
+          - php: "8.3"
+            laravel: 12
+            versions: --prefer-lowest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer update --no-interaction --no-progress --with "laravel/framework:^${{ matrix.laravel }}" ${{ matrix.versions }}
+      - run: composer test
+        if: ${{ !matrix.versions }}
+      - run: vendor/bin/phpunit
+        if: ${{ matrix.versions }}

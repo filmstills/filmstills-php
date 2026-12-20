@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "filmstills PHP and Laravel",
+  "description": "Official PHP and Laravel client for the filmstills API: search real film stills by description, image or line of dialogue, with images and video clips of the shots.",
+  "excludeFiles": ["CHANGELOG.md", "RELEASING.md"],
+  "url": "https://context7.com/filmstills/filmstills-php",
+  "public_key": "pk_TpcQh6XhiUoDJ6mGY108m"
+}
