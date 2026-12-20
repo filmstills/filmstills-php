@@ -199,6 +199,84 @@ class ClientTest extends TestCase
         $this->assertSame(Filmstills::VERSION, $latest[1] ?? null);
     }
 
+    /** @return array<string, array{string}> */
+    public static function keysWithSpaceAround(): array
+    {
+        return ['line break' => ["fs_secret\n"], 'Windows line break' => ["fs_secret\r\n"], 'spaces' => [" \tfs_secret "]];
+    }
+
+    #[DataProvider('keysWithSpaceAround')]
+    public function test_space_around_the_api_key_is_removed(string $key): void
+    {
+        self::withKeyBothWays($key, function (?string $apiKey) {
+            $stack = HandlerStack::create(new MockHandler([self::json(['data' => []])]));
+            $stack->push($this->recorder());
+            (new Filmstills($apiKey, http: new Client(['handler' => $stack])))->folders();
+            $this->assertSame('Bearer fs_secret', $this->request()->getHeaderLine('Authorization'));
+        });
+    }
+
+    /** @return array<string, array{string}> */
+    public static function keysThatCannotBeSent(): array
+    {
+        return [
+            'line break' => ["fs_se\ncret"], 'Windows line break' => ["fs_se\r\ncret"], 'escape' => ["fs_se\x1bcret"],
+            'delete' => ["fs_se\x7fcret"], 'Cyrillic letter' => ["fs_se\u{441}ret"], 'zero width space' => ["fs_se\u{200b}cret"],
+        ];
+    }
+
+    #[DataProvider('keysThatCannotBeSent')]
+    public function test_an_api_key_that_cannot_be_sent_is_not_shown(string $key): void
+    {
+        self::withKeyBothWays($key, function (?string $apiKey) {
+            try {
+                new Filmstills($apiKey);
+            } catch (FilmstillsException $e) {
+                $this->assertStringContainsString('characters', $e->getMessage());
+                $this->assertDoesNotMatchRegularExpression('/fs_|cret/', $e->getMessage());
+                $this->assertNull($e->getPrevious());
+
+                return;
+            }
+            $this->fail('the key was taken');
+        });
+    }
+
+    public function test_an_api_key_of_spaces_is_no_key(): void
+    {
+        self::withKeyBothWays(" \n", function (?string $apiKey) {
+            try {
+                new Filmstills($apiKey);
+            } catch (FilmstillsException $e) {
+                $this->assertStringContainsString('No API key', $e->getMessage());
+
+                return;
+            }
+            $this->fail('the key was taken');
+        });
+    }
+
+    /**
+     * Runs with the key given as the argument, then in the environment.
+     *
+     * @param  Closure(?string): void  $run
+     */
+    private static function withKeyBothWays(string $key, Closure $run): void
+    {
+        $before = $_SERVER['FILMSTILLS_API_KEY'] ?? null;
+        unset($_SERVER['FILMSTILLS_API_KEY']);
+        try {
+            $run($key);
+            $_SERVER['FILMSTILLS_API_KEY'] = $key;
+            $run(null);
+        } finally {
+            unset($_SERVER['FILMSTILLS_API_KEY']);
+            if ($before !== null) {
+                $_SERVER['FILMSTILLS_API_KEY'] = $before;
+            }
+        }
+    }
+
     public function test_two_colors_go_as_one_value(): void
     {
         $this->client()->search('neon', color: ['teal', 'orange']);

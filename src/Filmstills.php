@@ -41,7 +41,7 @@ use SplFileInfo;
  */
 class Filmstills
 {
-    public const VERSION = '0.1.1';
+    public const VERSION = '0.1.2';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
@@ -71,11 +71,7 @@ class Filmstills
         ?ClientInterface $http = null,
     ) {
         $apiKey = $apiKey ?: ($_SERVER['FILMSTILLS_API_KEY'] ?? $_ENV['FILMSTILLS_API_KEY'] ?? getenv('FILMSTILLS_API_KEY'));
-        if (! is_string($apiKey) || $apiKey === '') {
-            throw new FilmstillsException('No API key: pass apiKey or set FILMSTILLS_API_KEY. Get a key at https://filmstills.io/account/api');
-        }
-
-        $this->apiKey = new SensitiveParameterValue($apiKey);
+        $this->apiKey = new SensitiveParameterValue(self::checkKey(is_string($apiKey) ? $apiKey : ''));
         $this->baseUrl = rtrim($baseUrl, '/');
         $this->http = $http ?? new Client;
     }
@@ -463,6 +459,20 @@ class Filmstills
     }
 
     // Requests
+
+    /** The key, fit for a header. Guzzle puts a header it cannot send in its error: the key must not get there. */
+    private static function checkKey(#[SensitiveParameter] string $key): string
+    {
+        $key = trim($key);
+        if ($key === '') {
+            throw new FilmstillsException('No API key: pass apiKey or set FILMSTILLS_API_KEY. Get a key at https://filmstills.io/account/api');
+        }
+        if (! preg_match('/^[\x20-\x7e]+$/D', $key)) {
+            throw new FilmstillsException('The API key has characters that no key has, such as a line break inside it or a letter that is not Latin. Check apiKey or FILMSTILLS_API_KEY.');
+        }
+
+        return $key;
+    }
 
     /**
      * @param  array<string, mixed>  $query
