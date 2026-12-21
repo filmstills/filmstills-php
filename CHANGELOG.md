@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+API 1.8.2. `thumbnail_url`, `preview_url` and 480 px links now open in scripts and on servers too, for at least 24 hours after the answer (in a browser, still 30 to 31 days); before, only browsers could open them. The color filter of `search` now finds every shot of that color in the catalog, not only the closest matches. No new methods or arguments.
+
 ## 0.1.2
 
 Security: with Guzzle 7, an API key with a line break, common when it is read from a file, was shown in full in the text of the exception, and so could get into logs. Spaces and line breaks around the key are now removed, and a key with characters that cannot be sent is refused when the client is created, with an exception that does not show the key. If your logs have the error `is not valid header value`, replace the key.

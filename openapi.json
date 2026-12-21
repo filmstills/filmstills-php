@@ -2,10 +2,24 @@
   "openapi": "3.1.0",
   "info": {
     "title": "filmstills API",
-    "version": "1.8.0",
+    "version": "1.8.2",
     "description": "Search reference shots from films by meaning, by image and by a line of dialogue. The same tools are available as an MCP server at https://filmstills.io/mcp.",
     "x-versioning": "Version 1 only grows: new endpoints, optional parameters, response fields, error codes and enum values can appear at any time, so ignore what you do not know. Anything that would break existing code goes to /api/v2.",
     "x-changelog": [
+      {
+        "version": "1.8.2",
+        "date": "2026-12-20",
+        "changes": [
+          "The color filter now searches every shot of that color in the catalog, not only the closest matches: searches with color return many more shots."
+        ]
+      },
+      {
+        "version": "1.8.1",
+        "date": "2026-12-20",
+        "changes": [
+          "thumbnail_url, preview_url and 480 px links now open in scripts and on servers too, for at least 24 hours after the answer; before, only browsers could open them."
+        ]
+      },
       {
         "version": "1.8.0",
         "date": "2026-12-20",
@@ -167,7 +181,7 @@
             "name": "color",
             "in": "query",
             "required": false,
-            "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. A rare color with a narrow query can return few shots: the color is picked among the closest matches.",
+            "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. The whole catalog is searched in that color; only shots close enough to the query come back, so a rare color with a narrow query can still return few.",
             "schema": {
               "type": "string"
             }
@@ -493,7 +507,7 @@
                   },
                   "color": {
                     "type": "string",
-                    "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. A rare color with a narrow query can return few shots: the color is picked among the closest matches."
+                    "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. The whole catalog is searched in that color; only shots close enough to the query come back, so a rare color with a narrow query can still return few."
                   },
                   "faces": {
                     "type": "string",
@@ -582,7 +596,7 @@
                   },
                   "color": {
                     "type": "string",
-                    "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. A rare color with a narrow query can return few shots: the color is picked among the closest matches."
+                    "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. The whole catalog is searched in that color; only shots close enough to the query come back, so a rare color with a narrow query can still return few."
                   },
                   "faces": {
                     "type": "string",
@@ -1117,7 +1131,7 @@
             "name": "color",
             "in": "query",
             "required": false,
-            "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. A rare color with a narrow query can return few shots: the color is picked among the closest matches.",
+            "description": "Color in the shot: red, orange, yellow, green, teal, blue, purple, pink or brown — or two joined by a comma (\"teal,orange\"), and the shot has both. bw — black and white (almost no color), alone. The whole catalog is searched in that color; only shots close enough to the query come back, so a rare color with a narrow query can still return few.",
             "schema": {
               "type": "string"
             }
@@ -1575,7 +1589,7 @@
           "Shots"
         ],
         "summary": "Image link",
-        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (https://filmstills.io/pricing). A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
+        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days in a browser, for at least 24 hours in scripts and on servers, and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (https://filmstills.io/pricing). A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
         "parameters": [
           {
             "name": "id",
@@ -1746,7 +1760,7 @@
           "Clips"
         ],
         "summary": "Order a clip",
-        "description": "A clip of the whole shot, from cut to cut, with sound in mp4 and webm (gif has no sound); a shot longer than 15 s gives 15 s around the frame. For a shot from GET /lines, pass the line's time and end: the clip covers the whole line with 0.5 s around it: at least 6 s (a short line in the middle), up to 8 s. Only shots with has_preview: true have clips (otherwise 422 clip_unavailable). Answers 202 with status queued or running; poll GET /clips/{id} every 2–3 s, usually ready in 10–60 s, give up after 3 minutes. A ready clip (200, status done) has a signed download link that lives 1 hour. Ordering the same shot and format again gives the same clip. Clips count against your plan (https://filmstills.io/pricing): a clip counts once a day, when its link is given.",
+        "description": "A clip of the whole shot, from cut to cut, with sound in mp4 and webm (gif has no sound); a shot longer than 15 s gives 15 s around the frame. For a shot from GET /lines, pass the line's time and end: the clip covers the whole line from 0.3 s before it to 0.5 s after it: at least 6 s (a short line is followed by what comes next), up to 8 s. Only shots with has_preview: true have clips (otherwise 422 clip_unavailable). Answers 202 with status queued or running; poll GET /clips/{id} every 2–3 s, usually ready in 10–60 s, give up after 3 minutes. A ready clip (200, status done) has a signed download link that lives 1 hour. Ordering the same shot and format again gives the same clip. Clips count against your plan (https://filmstills.io/pricing): a clip counts once a day, when its link is given.",
         "parameters": [
           {
             "name": "id",
@@ -4437,7 +4451,7 @@
           },
           "thumbnail_url": {
             "type": "string",
-            "description": "480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link."
+            "description": "480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link."
           },
           "preview_url": {
             "type": [
@@ -4588,7 +4602,7 @@
           },
           "thumbnail_url": {
             "type": "string",
-            "description": "480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link."
+            "description": "480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link."
           },
           "preview_url": {
             "type": [
@@ -4731,7 +4745,7 @@
           },
           "thumbnail_url": {
             "type": "string",
-            "description": "480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link."
+            "description": "480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link."
           },
           "preview_url": {
             "type": [
@@ -4969,7 +4983,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "null for 480 px: that link works for 30 to 31 days."
+            "description": "null for 480 px: that link works like thumbnail_url."
           }
         }
       },

@@ -41,7 +41,7 @@ use SplFileInfo;
  */
 class Filmstills
 {
-    public const VERSION = '0.1.2';
+    public const VERSION = '0.1.3';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
