@@ -34,5 +34,5 @@ namespace Filmstills;
  */
 final class Types
 {
-    public const API_VERSION = '1.8.0';
+    public const API_VERSION = '1.8.2';
 }
