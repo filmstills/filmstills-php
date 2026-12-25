@@ -41,7 +41,7 @@ use SplFileInfo;
  */
 class Filmstills
 {
-    public const VERSION = '0.1.3';
+    public const VERSION = '0.1.4';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
@@ -91,6 +91,7 @@ class Filmstills
      * @param  string|null  $film  film slug: search inside one film
      * @param  int|null  $limit  results per page, 1–60, 40 by default
      * @param  string|null  $cursor  next_cursor from the previous page
+     * @param  string|null  $actor  name or slug: only shots with this actor (Pro ×10 only)
      * @return SearchResults
      */
     public function search(
@@ -105,8 +106,9 @@ class Filmstills
         ?string $film = null,
         ?int $limit = null,
         ?string $cursor = null,
+        ?string $actor = null,
     ): array {
-        return $this->call('GET', '/search', query: compact('q', 'shot', 'light', 'color', 'faces', 'aspect', 'kind', 'decade', 'film', 'limit', 'cursor'));
+        return $this->call('GET', '/search', query: compact('q', 'shot', 'light', 'color', 'faces', 'aspect', 'kind', 'decade', 'film', 'actor', 'limit', 'cursor'));
     }
 
     /**
@@ -203,11 +205,13 @@ class Filmstills
     /**
      * One shot with its film and its neighbours. Lists already carry each shot: do not fetch them one by one.
      *
+     * @param  bool|null  $faces  adds people: where each face is
+     * @param  bool|null  $names  adds people with the actor and the character of each face; names have a daily limit, and people_note says when it is used up
      * @return ShotDetails
      */
-    public function frame(string $frameId): array
+    public function frame(string $frameId, ?bool $faces = null, ?bool $names = null): array
     {
-        return $this->call('GET', '/frames/'.self::segment($frameId));
+        return $this->call('GET', '/frames/'.self::segment($frameId), query: compact('faces', 'names'));
     }
 
     /**
@@ -326,11 +330,12 @@ class Filmstills
      *
      * @param  int|null  $limit  results per page, 1–100, 24 by default
      * @param  string|null  $cursor  next_cursor from the previous page
+     * @param  string|null  $actor  name or slug: all shots of this actor in the film, in story order (Pro ×10 only)
      * @return FilmShots
      */
-    public function filmFrames(string $slug, ?int $limit = null, ?string $cursor = null): array
+    public function filmFrames(string $slug, ?int $limit = null, ?string $cursor = null, ?string $actor = null): array
     {
-        return $this->call('GET', '/films/'.self::segment($slug).'/frames', query: compact('limit', 'cursor'));
+        return $this->call('GET', '/films/'.self::segment($slug).'/frames', query: compact('actor', 'limit', 'cursor'));
     }
 
     // Saved shots and folders

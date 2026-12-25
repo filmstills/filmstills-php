@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+API 1.9.0: who is in the shot.
+
+- `frame($id, faces: true)` adds `people`: where each face is. `names: true` also adds the actor and the character. Names have a daily limit: past it `person` is empty, `named` is true and `people_note` says so.
+- New argument `actor` in `search` and `filmFrames`: only shots with this actor, by name or slug. Only on Pro ×10, otherwise the API answers 403 `actor_filter_not_in_plan`.
+
 ## 0.1.3
 
 API 1.8.2. `thumbnail_url`, `preview_url` and 480 px links now open in scripts and on servers too, for at least 24 hours after the answer (in a browser, still 30 to 31 days); before, only browsers could open them. The color filter of `search` now finds every shot of that color in the catalog, not only the closest matches. No new methods or arguments.

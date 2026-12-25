@@ -52,17 +52,17 @@ class ClientTest extends TestCase
         ];
 
         return [
-            'search' => fn (Filmstills $c) => $c->search('neon rain', ...$filters, cursor: 'c'),
+            'search' => fn (Filmstills $c) => $c->search('neon rain', ...$filters, cursor: 'c', actor: 'sigourney-weaver'),
             'searchByImage' => fn (Filmstills $c) => $c->searchByImage(null, 'https://example.com/a.jpg', ...$filters),
             'lines' => fn (Filmstills $c) => $c->lines('you are special', film: 'alien-1979', limit: 5, cursor: 'c'),
             'similar' => fn (Filmstills $c) => $c->similar(self::SHOT, ...$filters),
-            'frame' => fn (Filmstills $c) => $c->frame(self::SHOT),
+            'frame' => fn (Filmstills $c) => $c->frame(self::SHOT, faces: true, names: true),
             'image' => fn (Filmstills $c) => $c->image(self::SHOT, width: 1280),
             'orderClip' => fn (Filmstills $c) => $c->orderClip(self::SHOT, format: 'gif', time: 1.5, end: 3),
             'clip' => fn (Filmstills $c) => $c->clip('clp_1'),
             'films' => fn (Filmstills $c) => $c->films(letter: '#', decade: 1980, kind: 'film', sort: 'year', limit: 5, cursor: 'c'),
             'film' => fn (Filmstills $c) => $c->film('alien-1979'),
-            'filmFrames' => fn (Filmstills $c) => $c->filmFrames('alien-1979', limit: 5, cursor: 'c'),
+            'filmFrames' => fn (Filmstills $c) => $c->filmFrames('alien-1979', limit: 5, cursor: 'c', actor: 'sigourney-weaver'),
             'saved' => fn (Filmstills $c) => $c->saved(folder: 12, limit: 5, cursor: 'c'),
             'save' => fn (Filmstills $c) => $c->save(self::SHOT, folders: [12]),
             'unsave' => fn (Filmstills $c) => $c->unsave(self::SHOT),

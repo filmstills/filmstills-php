@@ -75,6 +75,15 @@ $client->similar('1RNJ47E65GH2BH8VGS9ZM5H3BV');
 $client->film('blade-runner-2049-2017');
 $client->filmFrames('blade-runner-2049-2017');
 
+// Who is in the shot: a box for each face, the actor and the character
+foreach ($client->frame('1RNJ47E65GH2BH8VGS9ZM5H3BV', names: true)['people'] ?? [] as $face) {
+    echo $face['person']['name'] ?? 'not named', ' ', $face['character'] ?? '', "\n";
+}
+
+// Only shots with an actor (Pro ×10)
+$client->search('close-up, neon light', actor: 'ryan-gosling');
+$client->filmFrames('blade-runner-2049-2017', actor: 'ryan-gosling');
+
 // Every page, one by one (each page is one call of your plan)
 $shots = Filmstills::paginate(fn ($cursor) => $client->search('empty diner', cursor: $cursor), maxItems: 100);
 foreach ($shots as $shot) {
