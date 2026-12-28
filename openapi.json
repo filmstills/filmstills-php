@@ -2,10 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "filmstills API",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "description": "Search reference shots from films by meaning, by image and by a line of dialogue. The same tools are available as an MCP server at https://filmstills.io/mcp.",
     "x-versioning": "Version 1 only grows: new endpoints, optional parameters, response fields, error codes and enum values can appear at any time, so ignore what you do not know. Anything that would break existing code goes to /api/v2.",
     "x-changelog": [
+      {
+        "version": "1.10.0",
+        "date": "2026-12-28",
+        "changes": [
+          "GET /limits: what your account has left — calls, searches, downloads and clips — and when each resets. Free, and works when the quota is used up."
+        ]
+      },
       {
         "version": "1.9.0",
         "date": "2026-12-25",
@@ -157,7 +164,11 @@
     },
     {
       "name": "Saved",
-      "description": "Your saved shots (the heart on the site) and their folders. A shot can be in several folders; removing it from saved takes it out of every folder, deleting a folder keeps its shots saved. Up to 2,000 saved shots and 100 folders. Each call counts as a call, like any other."
+      "description": "Your saved shots (the heart on the site) and their folders. A shot can be in several folders; removing it from saved takes it out of every folder, deleting a folder keeps its shots saved. Up to 250 saved shots and 10 folders on Free, 2,000 and 100 on Pro. Changing them counts as a call, like any other; looking at them is free."
+    },
+    {
+      "name": "Account",
+      "description": "What your account has left."
     }
   ],
   "paths": {
@@ -4298,6 +4309,155 @@
           }
         }
       }
+    },
+    "/limits": {
+      "get": {
+        "operationId": "limits",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your limits",
+        "description": "What your account has left: calls (API and MCP together), new searches, searches by image and by dialogue, downloads (image links of 960 px and wider) and clips. A limit of null means no limit, 0 — not in your plan. Free: does not count against your quota and works when it is used up. The numbers in the example are made up; the real ones of each plan are on https://filmstills.io/pricing.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-Quota-Remaining": {
+                "$ref": "#/components/headers/X-Quota-Remaining"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLimits"
+                },
+                "example": {
+                  "plan": "pro",
+                  "limits": {
+                    "calls": {
+                      "used": 120,
+                      "limit": 1000,
+                      "remaining": 880,
+                      "period": "month",
+                      "resets_at": "2027-01-01T00:00:00+00:00"
+                    },
+                    "searches": {
+                      "used": 45,
+                      "limit": null,
+                      "remaining": null,
+                      "period": null,
+                      "resets_at": null
+                    },
+                    "image_and_dialogue_searches": {
+                      "used": 20,
+                      "limit": 20,
+                      "remaining": 0,
+                      "period": "week",
+                      "resets_at": "2026-12-14T00:00:00+00:00"
+                    },
+                    "downloads": {
+                      "used": 5,
+                      "limit": 100,
+                      "remaining": 95,
+                      "period": "week",
+                      "resets_at": "2026-12-14T00:00:00+00:00",
+                      "max_width": 1920
+                    },
+                    "clips": {
+                      "used": 0,
+                      "limit": 100,
+                      "remaining": 100,
+                      "period": "week",
+                      "resets_at": "2026-12-14T00:00:00+00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated — missing, wrong or revoked key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "plan_required — not in your plan; actor_filter_not_in_plan — the actor filter comes with Pro ×10; account_blocked — the account is blocked, the message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server_error — our fault; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_error — our fault; retry after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy — search or the clip queue is busy (searches by image: up to 2 at a time on the whole site) or is temporarily not working on our side: the message says which. Retry after Retry-After seconds; it does not count against the quota.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5907,6 +6067,150 @@
           },
           "deleted": {
             "type": "boolean"
+          }
+        }
+      },
+      "AccountLimits": {
+        "type": "object",
+        "required": [
+          "plan",
+          "limits"
+        ],
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "trial",
+              "pro"
+            ],
+            "description": "Your plan."
+          },
+          "limits": {
+            "type": "object",
+            "required": [
+              "calls",
+              "searches",
+              "image_and_dialogue_searches",
+              "downloads",
+              "clips"
+            ],
+            "properties": {
+              "calls": {
+                "$ref": "#/components/schemas/Limit",
+                "description": "Calls of this API and of the MCP tools together, as in X-Quota-Remaining."
+              },
+              "searches": {
+                "$ref": "#/components/schemas/Limit",
+                "description": "New searches by text. A search counts as a call too."
+              },
+              "image_and_dialogue_searches": {
+                "$ref": "#/components/schemas/Limit",
+                "description": "New searches by image and by a line of dialogue."
+              },
+              "downloads": {
+                "$ref": "#/components/schemas/DownloadLimit"
+              },
+              "clips": {
+                "$ref": "#/components/schemas/Limit"
+              }
+            }
+          }
+        }
+      },
+      "Limit": {
+        "type": "object",
+        "required": [
+          "used",
+          "limit",
+          "remaining",
+          "period",
+          "resets_at"
+        ],
+        "properties": {
+          "used": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null — no limit, 0 — not in your plan."
+          },
+          "remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null — no limit."
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "day, week, month, or plan — the whole time on this plan. null — no limit, or not in your plan."
+          },
+          "resets_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When used goes back to 0, UTC. null — it does not reset."
+          }
+        }
+      },
+      "DownloadLimit": {
+        "type": "object",
+        "required": [
+          "used",
+          "limit",
+          "remaining",
+          "period",
+          "resets_at",
+          "max_width"
+        ],
+        "properties": {
+          "used": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null — no limit, 0 — not in your plan."
+          },
+          "remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null — no limit."
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "day, week, month, or plan — the whole time on this plan. null — no limit, or not in your plan."
+          },
+          "resets_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When used goes back to 0, UTC. null — it does not reset."
+          },
+          "max_width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The widest image link of your plan, px."
           }
         }
       },

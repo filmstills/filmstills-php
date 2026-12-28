@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+API 1.10.0: what your account has left.
+
+- New method `limits()`: how many calls, searches, searches by image and by dialogue, downloads and clips of your plan are used and left, and when each resets. It is free and works when the quota is used up. In `limit`, `null` means no limit and 0 means not in your plan.
+
 ## 0.1.4
 
 API 1.9.0: who is in the shot.

@@ -130,6 +130,13 @@ All of them are `FilmstillsException`. When the API is busy or the connection br
 
 Calls, searches, downloads and clips count against [your plan](https://filmstills.io/pricing). The API takes up to 60 requests a minute and up to 3 searches at a time.
 
+What your account has left, and when it resets; asking is free and works when the quota is used up:
+
+```php
+$left = $client->limits()['limits']['downloads'];
+echo $left['remaining'] ?? 'no limit', ', resets at ', $left['resets_at'] ?? 'never', "\n";
+```
+
 ## Other ways in
 
 - [filmstills for Python](https://github.com/filmstills/filmstills-python)

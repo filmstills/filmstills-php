@@ -32,8 +32,11 @@ namespace Filmstills;
  * @phpstan-type Folder array{id: int, name: string, count: int, url: string, created_at: string|null, last_added_at: string|null}
  * @phpstan-type Folders array{data: list<Folder>}
  * @phpstan-type DeletedFolder array{id: int, deleted: bool}
+ * @phpstan-type AccountLimits array{plan: string, limits: array{calls: Limit, searches: Limit, image_and_dialogue_searches: Limit, downloads: DownloadLimit, clips: Limit}}
+ * @phpstan-type Limit array{used: int, limit: int|null, remaining: int|null, period: string|null, resets_at: string|null}
+ * @phpstan-type DownloadLimit array{used: int, limit: int|null, remaining: int|null, period: string|null, resets_at: string|null, max_width: int|null}
  */
 final class Types
 {
-    public const API_VERSION = '1.9.0';
+    public const API_VERSION = '1.10.0';
 }

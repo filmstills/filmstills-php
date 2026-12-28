@@ -72,6 +72,7 @@ class ClientTest extends TestCase
             'deleteFolder' => fn (Filmstills $c) => $c->deleteFolder(12),
             'addToFolder' => fn (Filmstills $c) => $c->addToFolder(12, self::SHOT),
             'removeFromFolder' => fn (Filmstills $c) => $c->removeFromFolder(12, self::SHOT),
+            'limits' => fn (Filmstills $c) => $c->limits(),
         ];
     }
 
@@ -290,6 +291,17 @@ class ClientTest extends TestCase
         $this->assertSame(['id' => 'clp_1'], $client->clip('clp_1'));
         $this->assertSame(['id' => 'clp_1'], $client->orderClip(self::SHOT));
         $this->assertSame([['id' => 12]], $client->folders());
+    }
+
+    public function test_limits(): void
+    {
+        $answer = self::operations()['limits']['operation']['responses']['200']['content']['application/json']['example'];
+        $limits = $this->client(self::json($answer))->limits();
+        $this->assertSame($answer, $limits);
+        // PHPStan checks here that the type knows the fields.
+        $this->assertNull($limits['limits']['searches']['limit'], 'no limit is not the same as 0');
+        $this->assertSame(0, $limits['limits']['image_and_dialogue_searches']['remaining']);
+        $this->assertSame(1920, $limits['limits']['downloads']['max_width']);
     }
 
     public function test_a_line_without_a_clean_shot(): void

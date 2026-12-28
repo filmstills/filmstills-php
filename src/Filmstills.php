@@ -38,10 +38,11 @@ use SplFileInfo;
  * @phpstan-import-type RemovedShot from Types
  * @phpstan-import-type Folder from Types
  * @phpstan-import-type DeletedFolder from Types
+ * @phpstan-import-type AccountLimits from Types
  */
 class Filmstills
 {
-    public const VERSION = '0.1.4';
+    public const VERSION = '0.1.5';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
@@ -431,6 +432,19 @@ class Filmstills
     public function removeFromFolder(int $folderId, string $frameId): array
     {
         return $this->call('DELETE', "/folders/{$folderId}/frames/".self::segment($frameId));
+    }
+
+    // Account
+
+    /**
+     * What your account has left: calls, searches, downloads and clips, and when each resets. Free, and works when the
+     * quota is used up. In limit, null means no limit and 0 means not in your plan.
+     *
+     * @return AccountLimits
+     */
+    public function limits(): array
+    {
+        return $this->call('GET', '/limits');
     }
 
     // Pages
