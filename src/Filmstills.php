@@ -42,7 +42,7 @@ use SplFileInfo;
  */
 class Filmstills
 {
-    public const VERSION = '0.1.5';
+    public const VERSION = '0.1.6';
 
     private const USER_AGENT = 'filmstills-php/'.self::VERSION;
 
@@ -284,12 +284,18 @@ class Filmstills
      */
     public function download(string $url): string
     {
-        [$response, $file] = $this->send('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT]]);
-        if ($response->getStatusCode() !== 200) {
-            throw ApiException::from($response->getStatusCode(), null, null);
-        }
+        for ($attempt = 0; ; $attempt++) {
+            try {
+                [$response, $file] = $this->send('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT]]);
+                if ($response->getStatusCode() === 200) {
+                    return $file;
+                }
+                $error = self::refusal($response, json_decode($file, true));
+            } catch (ApiConnectionException $error) {
+            }
 
-        return $file;
+            $this->waitOrThrow($error, 'GET', $attempt);
+        }
     }
 
     // Films
@@ -524,17 +530,29 @@ class Filmstills
                 if ($status >= 200 && $status < 300 && is_array($answer) && ($unwrap === null || isset($answer[$unwrap]))) {
                     return $unwrap === null ? $answer : $answer[$unwrap];
                 }
-                $wait = $response->getHeaderLine('Retry-After');
-                $error = ApiException::from($status, $answer, is_numeric($wait) ? (float) $wait : null);
+                $error = self::refusal($response, $answer);
             } catch (ApiConnectionException $error) {
             }
 
-            $delay = $attempt < $this->maxRetries ? $this->retryDelay($error, $method, $attempt) : null;
-            if ($delay === null) {
-                throw $error;
-            }
-            $this->sleep($delay);
+            $this->waitOrThrow($error, $method, $attempt);
         }
+    }
+
+    private static function refusal(ResponseInterface $response, mixed $answer): ApiException
+    {
+        $wait = $response->getHeaderLine('Retry-After');
+
+        return ApiException::from($response->getStatusCode(), $answer, is_numeric($wait) ? (float) $wait : null);
+    }
+
+    /** Waits before another try; throws the error when there should be none. */
+    private function waitOrThrow(ApiException|ApiConnectionException $error, string $method, int $attempt): void
+    {
+        $delay = $attempt < $this->maxRetries ? $this->retryDelay($error, $method, $attempt) : null;
+        if ($delay === null) {
+            throw $error;
+        }
+        $this->sleep($delay);
     }
 
     /**

@@ -482,7 +482,7 @@ class ClientTest extends TestCase
     public function test_download(): void
     {
         $link = 'https://filmstills.io/d/1.webp?signature=x';
-        $client = $this->client(new Response(200, [], 'WEBP'), new Response(403, [], 'expired'), self::broken());
+        $client = $this->client(new Response(200, [], 'WEBP'), new Response(403, [], 'expired'), self::broken(), self::broken(), self::broken());
         $this->assertSame('WEBP', $client->download($link));
         $this->assertSame($link, (string) $this->request()->getUri());
         $this->assertFalse($this->request()->hasHeader('Authorization'));
@@ -495,6 +495,31 @@ class ClientTest extends TestCase
             } catch (FilmstillsException $e) {
                 $this->assertSame($class, $e::class);
             }
+        }
+    }
+
+    public function test_a_refused_or_broken_download_is_repeated(): void
+    {
+        $link = 'https://filmstills.io/d/1.webp?signature=x';
+        $client = $this->client(self::refusal(429, 'too_many_at_once', 5), self::broken(), new Response(200, [], 'WEBP'));
+        $this->assertSame('WEBP', $client->download($link));
+        $this->assertCount(3, $this->sent);
+        $this->assertSame(5.0, $this->slept[0]);
+
+        $busy = self::refusal(429, 'too_many_at_once', 5);
+        try {
+            $this->client($busy, $busy, $busy)->download($link);
+            $this->fail();
+        } catch (RateLimitException $e) {
+            $this->assertSame(['too_many_at_once', 5.0], [$e->errorCode, $e->retryAfter]);
+            $this->assertCount(3, $this->sent);
+        }
+
+        try {
+            $this->client(new Response(403, [], 'expired'))->download($link);
+            $this->fail();
+        } catch (PermissionDeniedException) {
+            $this->assertCount(1, $this->sent, 'an expired link will not get better');
         }
     }
 

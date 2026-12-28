@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+API 1.10.1: up to 3 parallel downloads of images 960 px and wider per account.
+
+- `download()` tries again, like any other request, when a download is refused because too many run at once, when the site is busy, and when the connection breaks. Before, it failed at the first refusal. The same link is used, so it is not another download of your plan.
+- The error of a refused download has the code and the message of the answer.
+
 ## 0.1.5
 
 API 1.10.0: what your account has left.

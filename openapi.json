@@ -2,10 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "filmstills API",
-    "version": "1.10.0",
+    "version": "1.10.1",
     "description": "Search reference shots from films by meaning, by image and by a line of dialogue. The same tools are available as an MCP server at https://filmstills.io/mcp.",
     "x-versioning": "Version 1 only grows: new endpoints, optional parameters, response fields, error codes and enum values can appear at any time, so ignore what you do not know. Anything that would break existing code goes to /api/v2.",
     "x-changelog": [
+      {
+        "version": "1.10.1",
+        "date": "2026-12-28",
+        "changes": [
+          "960, 1280 and 1920 px files: up to 3 parallel downloads per account. An extra one waits up to 5 s, then gets 429 too_many_at_once with Retry-After; opening the same link again is not another download."
+        ]
+      },
       {
         "version": "1.10.0",
         "date": "2026-12-28",
@@ -450,7 +457,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -816,7 +823,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -1064,7 +1071,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -1386,7 +1393,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -1593,7 +1600,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -1657,7 +1664,7 @@
           "Shots"
         ],
         "summary": "Image link",
-        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days in a browser, for at least 24 hours in scripts and on servers, and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (https://filmstills.io/pricing). A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
+        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days in a browser, for at least 24 hours in scripts and on servers, and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (https://filmstills.io/pricing). Up to 3 parallel downloads of these files per account: an extra one waits up to 5 s, then gets 429 too_many_at_once with Retry-After; opening the same link again is not another download. A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
         "parameters": [
           {
             "name": "id",
@@ -1764,7 +1771,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2001,7 +2008,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2146,7 +2153,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2362,7 +2369,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2533,7 +2540,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2774,7 +2781,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2974,7 +2981,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3174,7 +3181,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3305,7 +3312,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3425,7 +3432,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3600,7 +3607,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3779,7 +3786,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -3910,7 +3917,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -4095,7 +4102,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -4253,7 +4260,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -4402,7 +4409,7 @@
             }
           },
           "429": {
-            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted); see Retry-After.",
+            "description": "rate_limited (60 requests a minute), quota_exceeded (calls, new searches, downloads or clips of your plan are used up; details has limit, used and resets_at), account_paused (until Retry-After) or too_many_at_once (up to 3 searches of one account run at a time; an extra one waits up to 5 s for a free slot, then is refused and not counted; clips — up to 10 of one account are made at a time, an extra one is refused at once and not counted; files of 960 px and wider — up to 3 parallel downloads); see Retry-After.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
